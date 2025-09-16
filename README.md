@@ -1,87 +1,174 @@
-# Project Name
+   # Git Bride
 
-## Overview
-A brief description of the project.
+   GitHub webhook to Discord bridge service built with Bun and TypeScript. Receives GitHub push events, issues, and pull requests, then forwards them to Discord with rich embed formatting.
 
-## Getting Started
-Steps to set up the project locally.
+   ## Features
 
-## Flowchart
-```mermaid
-%%{init: {
-  'theme': 'base',
-  'themeVariables': {
-    'primaryColor': '#4f46e5',
-    'primaryTextColor': '#1f2937',
-    'primaryBorderColor': '#6366f1',
-    'lineColor': '#6b7280',
-    'secondaryColor': '#f3f4f6',
-    'tertiaryColor': '#e5e7eb',
-    'background': '#ffffff',
-    'mainBkg': '#f9fafb',
-    'secondBkg': '#f3f4f6',
-    'tertiaryBkg': '#e5e7eb'
-  }
-}}%%
+   - 🚀 **Fast**: Built with Bun runtime
+   - 📨 **Multi-Event Support**: Handles push events, issues, and pull requests
+   - 🎨 **Rich Embeds**: Beautiful Discord notifications with author avatars and formatting
+   - 🐛 **Issue Tracking**: Real-time notifications for opened, edited, closed, and reopened issues
+   - 🔄 **Pull Request Updates**: Track PR creation, edits, merges, and status changes
+   - 📝 **Detailed Logging**: Comprehensive console logging for debugging
+   - 🔄 **Process Management**: PM2 support for production deployment
+   - 🔐 **Security**: Webhook signature verification and localhost binding
+   - 🌐 **Cloudflare Tunnel**: Support for secure deployment without exposing VPS IP
 
-flowchart TD
-    A[🚀 Start Project] --> B{Setup Environment}
-    B -->|Development| C[📝 Code Development]
-    B -->|Testing| D[🧪 Run Tests]
-    B -->|Production| E[🚀 Deploy]
-    
-    C --> F[📋 Code Review]
-    F --> G{Review Passed?}
-    G -->|Yes| H[✅ Merge to Main]
-    G -->|No| C
-    
-    D --> I{Tests Passed?}
-    I -->|Yes| J[✅ Build Success]
-    I -->|No| C
-    
-    H --> K[📦 Build Release]
-    J --> K
-    K --> E
-    
-    E --> L[🔍 Monitor]
-    L --> M{Issues Found?}
-    M -->|Yes| N[🔧 Hotfix]
-    M -->|No| O[✨ Success]
-    
-    N --> C
-    
-    style A fill:#dbeafe,stroke:#3b82f6,stroke-width:2px,color:#1e40af
-    style O fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
-    style C fill:#fef3c7,stroke:#f59e0b,stroke-width:2px,color:#d97706
-    style E fill:#fce7f3,stroke:#ec4899,stroke-width:2px,color:#be185d
-```
+   ## 📁 Project Structure
 
-## 📁 Project Structure
+   ```
+   ├── 📄 .env.example
+   ├── 📄 .gitignore
+   ├── 📄 CONTRIBUTING.md
+   ├── 📄 ecosystem.config.cjs
+   ├── 📄 index.js
+   ├── 📄 LICENSE
+   ├── 📄 package.json
+   ├── 📄 README.md
+   ├── 📄 tsconfig.json
+   ```
 
-```
-├── 📂 src/
-│   ├── 📂 components/
-│   ├── 📂 pages/
-│   ├── 📂 utils/
-│   └── 📂 assets/
-├── 📂 tests/
-├── 📂 docs/
-├── 📄 README.md
-├── 📄 package.json
-└── 📄 .gitignore
-```
 
-### Prerequisites
-What tools and software are needed.
+   ## Installation
 
-### Installation
-Detailed steps to install and set up the project.
+   ```bash
+   bun install
+   ```
 
-## Usage
-Instructions for running the project.
+   ## Development
 
-## Contributing
-Guidelines for contributing to the project.
+   ```bash
+   # Run in development mode
+   bun run index.ts
 
-## License
-This project is licensed under the [MIT License](LICENSE).
+   # Or use the npm script
+   bun run start
+   ```
+
+   ## Production (PM2)
+
+   ```bash
+   # Start with PM2
+   bun run pm2:start
+
+   # View logs
+   bun run pm2:logs
+
+   # Monitor application
+   bun run pm2:monit
+
+   # Restart application
+   bun run pm2:restart
+
+   # Stop application
+   bun run pm2:stop
+
+   # Check application status
+   pm2 status
+
+   # Delete application
+   bun run pm2:delete
+   ```
+
+   ### PM2 Configuration
+
+   The application uses `ecosystem.config.cjs` for PM2 configuration. Environment variables can be set in:
+
+   1. **Shell environment** (recommended for secrets):
+      ```bash
+      export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
+      export GITHUB_WEBHOOK_SECRET="your-secret-here"
+      bun run pm2:start
+      ```
+
+   2. **Ecosystem file** (for development):
+      ```javascript
+      env: {
+      DISCORD_WEBHOOK_URL: "your-webhook-url",
+      GITHUB_WEBHOOK_SECRET: "your-secret"
+      }
+      ```
+
+   ### Logging
+
+   PM2 logs are stored in:
+   - `./logs/out.log` - Standard output
+   - `./logs/err.log` - Error logs
+   - `./logs/combined.log` - Combined logs
+
+   Use `bun run pm2:logs` to view real-time logs.
+
+   ## Configuration
+
+   ### Environment Variables
+   Create a `.env` file or set environment variables:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   **Note:** For PM2 deployment, environment variables should be set in your shell environment or in the `ecosystem.config.cjs` file.
+
+   ## Security Setup
+
+   ### Cloudflare Tunnel (Recommended)
+   For maximum security without exposing your VPS IP:
+
+   1. **Setup Cloudflare Tunnel:**
+      ```bash
+      cloudflared tunnel create gh-bridge
+      cloudflared tunnel route dns gh-bridge webhook.yourdomain.com
+      ```
+
+   2. **Configure tunnel service:**
+      - Type: `HTTP`
+      - URL: `localhost:3000`
+
+   3. **Application automatically binds to localhost only** for security
+
+   ### Traditional Setup (Less Secure)
+   If not using Cloudflare Tunnel, ensure your firewall is properly configured.
+
+   ## Webhook Setup
+
+   1. **GitHub Repository Settings:**
+      - Go to Settings → Webhooks → Add webhook
+      - Payload URL: `https://webhook.yourdomain.com` (or your domain)
+      - Content type: `application/json`
+      - Secret: Use the same value as `GITHUB_WEBHOOK_SECRET`
+      - Events: **Select "Let me select individual events"** and check:
+      - ✅ **Pushes**
+      - ✅ **Issues**
+      - ✅ **Pull requests**
+
+      *Alternatively, select "Send me everything" to receive all events.*
+
+   2. **Supported Events:**
+
+      **Push Events:**
+      - Commit notifications with file changes
+      - Author information and commit messages
+
+      **Issues Events:**
+      - Opened issues (green)
+      - Edited issues (orange)
+      - Closed issues (red)
+      - Reopened issues (green)
+
+      **Pull Request Events:**
+      - Opened PRs (green)
+      - Edited PRs (orange)
+      - Closed PRs (red)
+      - Reopened PRs (green)
+      - Merged PRs (purple)
+
+   3. **Security Features:**
+      - ✅ Webhook signature verification
+      - ✅ Localhost binding (127.0.0.1 only)
+      - ✅ Event type validation
+      - ✅ Comprehensive logging
+
+   This project was created using `bun init` in bun v1.2.19. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+
+   ## License
+   This project is licensed under the [MIT License](LICENSE).
