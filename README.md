@@ -25,7 +25,7 @@
    ├── 📄 LICENSE
    ├── 📄 package.json
    ├── 📄 README.md
-   ├── 📄 tsconfig.json
+   └── 📄 tsconfig.json
    ```
 
 
